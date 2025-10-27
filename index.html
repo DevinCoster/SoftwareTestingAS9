@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Color Picker Tool</title>
+
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "twh56tf8il");
+    </script>
+
+    <style>
+        :root{
+            --bg: #0f1115;
+            --panel: #151923;
+            --panel-2:#111520;
+            --text: #e6e8ee;
+            --muted:#aab0bf;
+            --acc:#4da3ff;
+            --ok:#22c55e;
+            --warn:#f59e0b;
+            --bad:#ef4444;
+            --shadow: 0 10px 30px rgba(0,0,0,.35);
+            --radius: 16px;
+            --radius-sm: 12px;
+            --gap: 16px;
+        }
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            margin:0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+            background: radial-gradient(1200px 600px at 20% -10%, #1b2131 0%, #0f1115 45%), var(--bg);
+            color:var(--text);
+            line-height:1.45;
+        }
+
+        .wrap{
+            max-width:1100px;
+            margin: clamp(12px, 3vw, 32px) auto;
+            padding: 0 clamp(12px, 3vw, 28px) 48px;
+        }
+
+        header{
+            display:flex;align-items:center;justify-content:space-between;gap:10px;
+            margin-bottom:18px;
+        }
+        h1{
+            font-size:clamp(20px, 2.6vw, 30px);
+            margin:0;
+            letter-spacing:.3px;
+        }
+        .sub{
+            color:var(--muted);font-size:0.95rem;margin:0 0 6px 2px;
+        }
+
+        .grid{
+            display:grid;
+            grid-template-columns: 380px 1fr;
+            gap: var(--gap);
+        }
+        @media (max-width: 900px){
+            .grid{grid-template-columns:1fr}
+        }
+
+        .card{
+            background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+            border:1px solid rgba(255,255,255,.06);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: clamp(14px, 2vw, 18px);
+        }
+        .card h2{
+            margin:.2rem 0 0.8rem;
+            font-size:1.05rem;
+            letter-spacing:.2px;
+        }
+
+        .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+        .row > *{flex:1}
+
+        .field{
+            display:flex; align-items:stretch; gap:8px; width:100%;
+        }
+
+        label{
+            display:block; font-size:.85rem; color:var(--muted); margin:10px 2px 6px;
+        }
+        input[type="text"], input[type="number"]{
+            width:100%;
+            background:#0e1220; color:var(--text);
+            border:1px solid rgba(255,255,255,.08);
+            border-radius: var(--radius-sm);
+            padding:12px 12px;
+            outline:none;
+            transition: border .15s ease, box-shadow .15s ease;
+        }
+        input[type="text"]:focus, input[type="number"]:focus{
+            border-color: rgba(77,163,255,.7);
+            box-shadow: 0 0 0 4px rgba(77,163,255,.15);
+        }
+
+        input[type="color"]{
+            appearance: none; border:none; width:56px; height:40px; padding:0; background:none;
+            border-radius:12px; overflow:hidden; cursor:pointer;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), var(--shadow);
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+        input[type="color"]::-webkit-color-swatch{border:none}
+
+        .btn{
+            background: linear-gradient(180deg, #1a2030, #121726);
+            border:1px solid rgba(255,255,255,.08);
+            color:var(--text);
+            padding:10px 14px;
+            border-radius: 12px;
+            cursor:pointer;
+            font-weight:600;
+            letter-spacing:.1px;
+            transition: transform .05s ease, border .2s ease, box-shadow .2s ease;
+            user-select:none;
+        }
+        .btn:hover{border-color: rgba(77,163,255,.4)}
+        .btn:active{transform: translateY(1px)}
+
+        .btn.secondary{
+            background: linear-gradient(180deg, #141927, #0f1422);
+        }
+        .btn.ghost{
+            background: transparent; border:1px dashed rgba(255,255,255,.18);
+        }
+
+        .copy{
+            white-space:nowrap; flex:0 0 auto; padding:10px 12px;
+        }
+
+        .sliders{display:grid; grid-template-columns: 1fr; gap:8px}
+        .slider{
+            display:grid; grid-template-columns: 76px 1fr 62px; gap:10px; align-items:center;
+        }
+        .slider input[type="range"]{width:100%}
+        input[type="range"]{
+            -webkit-appearance:none; appearance:none; height:8px; background:#0d1322;
+            border-radius: 999px; outline:none; border:1px solid rgba(255,255,255,.08);
+        }
+        input[type="range"]::-webkit-slider-thumb{
+            -webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:50%;
+            background:#fff; border:1px solid #cfd8ea; box-shadow:0 2px 8px rgba(0,0,0,.35);
+            cursor:pointer;
+        }
+        input[type="range"]::-moz-range-thumb{
+            width:18px; height:18px; border-radius:50%; background:#fff; border:1px solid #cfd8ea; cursor:pointer;
+        }
+
+        .preview{
+            display:grid; grid-template-columns: 1fr; gap:12px;
+        }
+        .swatch{
+            height:160px; border-radius: 14px; border:1px solid rgba(255,255,255,.08);
+            box-shadow: var(--shadow);
+        }
+        .a-check{
+            display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+        }
+        .check{
+            border:1px solid rgba(255,255,255,.08);
+            border-radius:12px; padding:12px; min-height:110px;
+            display:flex; flex-direction:column; gap:10px; justify-content:space-between;
+            background:
+                    linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.0)),
+                    repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 50% / 18px 18px;
+        }
+        .check.dark{background: #11151f}
+        .check .sample{
+            padding:10px 12px; border-radius:10px; font-weight:600; width:fit-content;
+            border:1px solid rgba(255,255,255,.12);
+            box-shadow: var(--shadow);
+        }
+        .ratio{
+            font-size:.9rem; color:var(--muted); margin-top:6px;
+        }
+        .ratio .badge{
+            display:inline-block; padding:4px 8px; border-radius:999px; font-weight:700; margin-left:8px;
+            border:1px solid rgba(255,255,255,.12);
+        }
+
+        .history{
+            display:grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap:10px;
+        }
+        @media (max-width: 900px){
+            .history{grid-template-columns: repeat(6, minmax(0,1fr))}
+        }
+        @media (max-width: 520px){
+            .history{grid-template-columns: repeat(4, minmax(0,1fr))}
+        }
+
+        .footer{
+            color:var(--muted); font-size:.88rem; margin-top:16px;
+            display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+        }
+
+        .pill{
+            display:inline-flex; align-items:center; gap:8px; padding:7px 10px; border-radius:999px;
+            border:1px solid rgba(255,255,255,.12);
+            background: linear-gradient(180deg, #161b29, #0f1422);
+            font-size:.88rem;
+        }
+    </style>
+</head>
+<body>
+<div class="wrap" role="application" aria-label="Color Picker Tool">
+    <header>
+        <div>
+            <h1>Color Picker Tool</h1>
+            <p class="sub">Pick, tweak, copy, check contrast, and save color swatches. Fully offline.</p>
+        </div>
+        <div class="row" style="justify-content:flex-end; flex: 0 0 auto;">
+            <button class="btn ghost" id="btn-clear-history" title="Clear saved swatches">Clear History</button>
+        </div>
+    </header>
+
+    <div class="grid">
+        <!-- Left: Controls -->
+        <section class="card" aria-labelledby="controls-title">
+            <h2 id="controls-title">Controls</h2>
+
+            <label for="picker">Base Color</label>
+            <div class="row">
+                <input id="picker" type="color" aria-label="Color input" />
+                <button class="btn" id="btn-random" title="Random color (R)">Random</button>
+                <button class="btn secondary" id="btn-save" title="Save color to history (S)">Save</button>
+            </div>
+
+            <label for="hex">HEX</label>
+            <div class="field">
+                <input id="hex" type="text" inputmode="text" placeholder="#AABBCC or AABBCC" aria-label="Hex input" />
+                <button class="btn copy" data-copy="#hex" title="Copy HEX">Copy</button>
+            </div>
+
+            <label for="rgb">RGB</label>
+            <div class="field">
+                <input id="rgb" type="text" inputmode="text" placeholder="e.g., 34, 139, 230 or rgb(34,139,230)" aria-label="RGB input" />
+                <button class="btn copy" data-copy="#rgb" title="Copy RGB">Copy</button>
+            </div>
+
+            <label for="hsl">HSL</label>
+            <div class="field">
+                <input id="hsl" type="text" inputmode="text" placeholder="e.g., 210, 76%, 52% or hsl(210,76%,52%)" aria-label="HSL input" />
+                <button class="btn copy" data-copy="#hsl" title="Copy HSL">Copy</button>
+            </div>
+
+            <div class="sliders" style="margin-top:12px">
+                <div class="slider">
+                    <span>R</span>
+                    <label for="sr"></label><input id="sr" type="range" min="0" max="255" step="1" />
+                    <label for="nr"></label><input id="nr" type="number" min="0" max="255" step="1" />
+                </div>
+                <div class="slider">
+                    <span>G</span>
+                    <label for="sg"></label><input id="sg" type="range" min="0" max="255" step="1" />
+                    <label for="ng"></label><input id="ng" type="number" min="0" max="255" step="1" />
+                </div>
+                <div class="slider">
+                    <span>B</span>
+                    <label for="sb"></label><input id="sb" type="range" min="0" max="255" step="1" />
+                    <label for="nb"></label><input id="nb" type="number" min="0" max="255" step="1" />
+                </div>
+                <div class="slider">
+                    <span>H</span>
+                    <label for="sh"></label><input id="sh" type="range" min="0" max="360" step="1" />
+                    <label for="nh"></label><input id="nh" type="number" min="0" max="360" step="1" />
+                </div>
+                <div class="slider">
+                    <span>S%</span>
+                    <label for="ss"></label><input id="ss" type="range" min="0" max="100" step="1" />
+                    <label for="ns"></label><input id="ns" type="number" min="0" max="100" step="1" />
+                </div>
+                <div class="slider">
+                    <span>L%</span>
+                    <label for="sl"></label><input id="sl" type="range" min="0" max="100" step="1" />
+                    <label for="nl"></label><input id="nl" type="number" min="0" max="100" step="1" />
+                </div>
+                <div class="slider">
+                    <span>A</span>
+                    <label for="sa"></label><input id="sa" type="range" min="0" max="1" step="0.01" />
+                    <label for="na"></label><input id="na" type="number" min="0" max="1" step="0.01" />
+                </div>
+            </div>
+        </section>
+
+        <!-- Right: Preview & Contrast -->
+        <section class="card" aria-labelledby="preview-title">
+            <h2 id="preview-title">Preview & Contrast</h2>
+
+            <div class="preview">
+                <div id="swatch" class="swatch" aria-label="Color preview swatch" role="img"></div>
+
+                <div class="a-check">
+                    <div class="check light">
+                        <div>
+                            <div class="sample" id="sample-light">Sample Text</div>
+                            <div class="ratio">Contrast vs white: <span id="ratio-light">—</span>
+                                <span id="badge-light" class="badge">—</span>
+                            </div>
+                        </div>
+                        <small class="muted">Background: #ffffff</small>
+                    </div>
+                    <div class="check dark">
+                        <div>
+                            <div class="sample" id="sample-dark">Sample Text</div>
+                            <div class="ratio">Contrast vs dark: <span id="ratio-dark">—</span>
+                                <span id="badge-dark" class="badge">—</span>
+                            </div>
+                        </div>
+                        <small class="muted">Background: #11151f</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <div class="pill" id="live-rgba">rgba(0,0,0,1)</div>
+                <div class="row" style="flex:0 0 auto;">
+                    <button class="btn secondary" id="btn-copy-all" title="Copy all formats">Copy All</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="card" style="margin-top:16px" aria-labelledby="history-title">
+        <h2 id="history-title">History</h2>
+        <p class="sub" style="margin:0 0 10px 2px">Saved swatches (persist across refresh). Click to re-select.</p>
+        <div id="history" class="history" role="list"></div>
+    </section>
+</div>
+
+<script>
+    // ===== Helpers =====
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+    const pad2 = v => v.toString(16).padStart(2,'0');
+
+    function hexToRgb(hex){
+        if (!hex) return null;
+        hex = hex.replace('#','').trim();
+        if (hex.length === 3) {
+            const r = parseInt(hex[0]+hex[0],16);
+            const g = parseInt(hex[1]+hex[1],16);
+            const b = parseInt(hex[2]+hex[2],16);
+            return {r,g,b};
+        }
+        if (hex.length === 6) {
+            const r = parseInt(hex.slice(0,2),16);
+            const g = parseInt(hex.slice(2,4),16);
+            const b = parseInt(hex.slice(4,6),16);
+            return {r,g,b};
+        }
+        return null;
+    }
+    function rgbToHex(r,g,b){
+        return '#'+pad2(clamp(Math.round(r),0,255))+pad2(clamp(Math.round(g),0,255))+pad2(clamp(Math.round(b),0,255));
+    }
+    function rgbToHsl(r, g, b){
+        r/=255; g/=255; b/=255;
+        const max = Math.max(r,g,b), min = Math.min(r,g,b);
+        let h, s, l = (max + min) / 2;
+        if(max === min){ h = s = 0; }
+        else{
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            switch(max){
+                case r: h = (g - b) / d + (g < b ? 6 : 0); h*=60; break;
+                case g: h = (b - r) / d + 2; h*=60; break;
+                case b: h = (r - g) / d + 4; h*=60; break;
+            }
+        }
+        return {h: Math.round(h || 0), s: Math.round(s*100), l: Math.round(l*100)};
+    }
+    function hslToRgb(h, s, l){
+        s/=100; l/=100;
+        const C = (1 - Math.abs(2*l - 1)) * s;
+        const X = C * (1 - Math.abs((h/60)%2 - 1));
+        const m = l - C/2;
+        let r1,g1,b1;
+        if (0<=h && h<60){ r1=C; g1=X; b1=0; }
+        else if (60<=h && h<120){ r1=X; g1=C; b1=0; }
+        else if (120<=h && h<180){ r1=0; g1=C; b1=X; }
+        else if (180<=h && h<240){ r1=0; g1=X; b1=C; }
+        else if (240<=h && h<300){ r1=X; g1=0; b1=C; }
+        else { r1=C; g1=0; b1=X; }
+        return {
+            r: Math.round((r1+m)*255),
+            g: Math.round((g1+m)*255),
+            b: Math.round((b1+m)*255),
+        };
+    }
+
+    function parseRgb(input){
+        if(!input) return null;
+        input = input.trim();
+        // Accept "r,g,b" or "rgb(r,g,b)" or "rgba(r,g,b,a)"
+        const m = input.match(/rgba?\s*\(\s*([0-9]{1,3})\s*,\s*([0-9]{1,3})\s*,\s*([0-9]{1,3})(?:\s*,\s*(\d*\.?\d+))?\s*\)/i);
+        if (m){
+            return { r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1 };
+        }
+        const parts = input.split(',').map(s=>s.trim());
+        if (parts.length===3 || parts.length===4){
+            return {
+                r: +parts[0], g: +parts[1], b: +parts[2],
+                a: parts[3] !== undefined ? +parts[3] : 1
+            };
+        }
+        return null;
+    }
+
+    function parseHsl(input){
+        if(!input) return null;
+        input = input.trim();
+        // Accept "h,s%,l%" or "h,s,l" or "hsl(h,s%,l%)" / "hsla(h,s%,l%,a)"
+        const m = input.match(/hsla?\s*\(\s*(-?\d*\.?\d+)\s*,\s*(\d*\.?\d+)%\s*,\s*(\d*\.?\d+)%(?:\s*,\s*(\d*\.?\d+))?\s*\)/i);
+        if (m){
+            return { h:+m[1], s:+m[2], l:+m[3], a: m[4]!==undefined?+m[4]:1 };
+        }
+        const parts = input.split(',').map(s=>s.trim().replace('%',''));
+        if (parts.length===3 || parts.length===4){
+            return { h:+parts[0], s:+parts[1], l:+parts[2], a: parts[3]!==undefined?+parts[3]:1 };
+        }
+        return null;
+    }
+
+    function srgbToLin(c){ // 0..1
+        return (c <= 0.04045) ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4);
+    }
+    function relativeLuminance({r,g,b}){
+        const R = srgbToLin(r/255);
+        const G = srgbToLin(g/255);
+        const B = srgbToLin(b/255);
+        return 0.2126*R + 0.7152*G + 0.0722*B;
+    }
+    function contrastRatio(rgb1, rgb2){
+        const L1 = relativeLuminance(rgb1);
+        const L2 = relativeLuminance(rgb2);
+        const lighter = Math.max(L1, L2);
+        const darker  = Math.min(L1, L2);
+        return (lighter + 0.05) / (darker + 0.05);
+    }
+    function wcagBadge(ratio){
+        // Returns {label, color}
+        if (ratio >= 7) return {label:'AAA', color:'var(--ok)'};
+        if (ratio >= 4.5) return {label:'AA', color:'var(--ok)'};
+        if (ratio >= 3) return {label:'AA (Lg text)', color:'var(--warn)'};
+        return {label:'Fail', color:'var(--bad)'};
+    }
+
+    function toFixedSmart(num, digits=2){
+        const s = (+num).toFixed(digits);
+        return s.replace(/\.?0+$/,'');
+    }
+
+    // ===== State =====
+    const els = {
+        picker: document.querySelector('#picker'),
+        hex: document.querySelector('#hex'),
+        rgb: document.querySelector('#rgb'),
+        hsl: document.querySelector('#hsl'),
+        sr: document.querySelector('#sr'), sg: document.querySelector('#sg'), sb: document.querySelector('#sb'),
+        sh: document.querySelector('#sh'), ss: document.querySelector('#ss'), sl: document.querySelector('#sl'),
+        sa: document.querySelector('#sa'),
+        nr: document.querySelector('#nr'), ng: document.querySelector('#ng'), nb: document.querySelector('#nb'),
+        nh: document.querySelector('#nh'), ns: document.querySelector('#ns'), nl: document.querySelector('#nl'),
+        na: document.querySelector('#na'),
+        swatch: document.querySelector('#swatch'),
+        sampleLight: document.querySelector('#sample-light'),
+        sampleDark: document.querySelector('#sample-dark'),
+        ratioLight: document.querySelector('#ratio-light'),
+        ratioDark: document.querySelector('#ratio-dark'),
+        badgeLight: document.querySelector('#badge-light'),
+        badgeDark: document.querySelector('#badge-dark'),
+        copyButtons: document.querySelectorAll('.copy'),
+        copyAll: document.querySelector('#btn-copy-all'),
+        random: document.querySelector('#btn-random'),
+        save: document.querySelector('#btn-save'),
+        clearHistory: document.querySelector('#btn-clear-history'),
+        history: document.querySelector('#history'),
+        liveRgba: document.querySelector('#live-rgba'),
+    };
+
+    const state = {
+        r: 34, g: 139, b: 230, a: 1,
+        get hex(){ return rgbToHex(this.r, this.g, this.b); },
+        set hex(v){
+            const rgb = hexToRgb(v);
+            if(!rgb) return;
+            this.r = rgb.r; this.g = rgb.g; this.b = rgb.b;
+        }
+    };
+
+    // ===== UI Update =====
+    function refreshUI(from){
+        // Sync text fields
+        els.hex.value = state.hex.toUpperCase();
+        els.rgb.value = `rgb(${state.r}, ${state.g}, ${state.b})`;
+        const {h,s,l} = rgbToHsl(state.r, state.g, state.b);
+        els.hsl.value = `hsl(${h}, ${s}%, ${l}%)`;
+        els.liveRgba.textContent = `rgba(${state.r}, ${state.g}, ${state.b}, ${toFixedSmart(state.a)})`;
+
+        // Sync sliders & numeric inputs
+        const map = [
+            ['r','sr','nr', state.r, 0,255],
+            ['g','sg','ng', state.g, 0,255],
+            ['b','sb','nb', state.b, 0,255]
+        ];
+        map.forEach(([key, sid, nid, val]) => {
+            els[sid].value = val;
+            els[nid].value = val;
+        });
+
+        els.sa.value = state.a;
+        els.na.value = state.a;
+
+        els.picker.value = state.hex;
+
+        // HSL sliders
+        els.sh.value = h; els.nh.value = h;
+        els.ss.value = s; els.ns.value = s;
+        els.sl.value = l; els.nl.value = l;
+
+        // Preview + contrast
+        const rgba = `rgba(${state.r}, ${state.g}, ${state.b}, ${state.a})`;
+        els.swatch.style.background = rgba;
+
+        // Samples on light / dark backgrounds (text color = selected color)
+        els.sampleLight.style.color = `rgb(${state.r}, ${state.g}, ${state.b})`;
+        els.sampleDark.style.color = `rgb(${state.r}, ${state.g}, ${state.b})`;
+        els.sampleLight.style.background = '#ffffff';
+        els.sampleDark.style.background = '#11151f';
+
+        const ratioL = contrastRatio({r:state.r,g:state.g,b:state.b}, {r:255,g:255,b:255});
+        const ratioD = contrastRatio({r:state.r,g:state.g,b:state.b}, {r:17,g:21,b:31});
+        els.ratioLight.textContent = toFixedSmart(ratioL,2) + ':1';
+        els.ratioDark.textContent  = toFixedSmart(ratioD,2) + ':1';
+        const bL = wcagBadge(ratioL); const bD = wcagBadge(ratioD);
+        els.badgeLight.textContent = bL.label; els.badgeLight.style.background = bL.color;
+        els.badgeDark.textContent  = bD.label; els.badgeDark.style.background = bD.color;
+    }
+
+    // ===== Events =====
+    // Color input
+    els.picker.addEventListener('input', e => {
+        state.hex = e.target.value;
+        refreshUI('picker');
+    });
+
+    // Hex input
+    let hexTimer;
+    els.hex.addEventListener('input', e => {
+        clearTimeout(hexTimer);
+        hexTimer = setTimeout(()=>{
+            const v = e.target.value.trim();
+            const rgb = hexToRgb(v.startsWith('#')? v : '#'+v);
+            if (rgb){
+                state.r = clamp(rgb.r,0,255);
+                state.g = clamp(rgb.g,0,255);
+                state.b = clamp(rgb.b,0,255);
+                refreshUI('hex');
+            }
+        }, 180);
+    });
+
+    // RGB input
+    let rgbTimer;
+    els.rgb.addEventListener('input', e => {
+        clearTimeout(rgbTimer);
+        rgbTimer = setTimeout(()=>{
+            const obj = parseRgb(e.target.value);
+            if (!obj) return;
+            state.r = clamp(Math.round(obj.r),0,255);
+            state.g = clamp(Math.round(obj.g),0,255);
+            state.b = clamp(Math.round(obj.b),0,255);
+            if (obj.a !== undefined) state.a = clamp(+obj.a,0,1);
+            refreshUI('rgb');
+        }, 180);
+    });
+
+    // HSL input
+    let hslTimer;
+    els.hsl.addEventListener('input', e => {
+        clearTimeout(hslTimer);
+        hslTimer = setTimeout(()=>{
+            const obj = parseHsl(e.target.value);
+            if (!obj) return;
+            const h = ((+obj.h % 360) + 360) % 360;
+            const s = clamp(+obj.s,0,100);
+            const l = clamp(+obj.l,0,100);
+            const {r,g,b} = hslToRgb(h, s, l);
+            state.r = r; state.g = g; state.b = b;
+            if (obj.a !== undefined) state.a = clamp(+obj.a,0,1);
+            refreshUI('hsl');
+        }, 180);
+    });
+
+    // RGB sliders + numbers
+    [['sr','nr','r'],['sg','ng','g'],['sb','nb','b']].forEach(([sid, nid, key])=>{
+        const handler = e => { state[key] = clamp(+e.target.value, 0, 255); refreshUI(sid); };
+        els[sid].addEventListener('input', handler);
+        els[nid].addEventListener('input', handler);
+    });
+
+    // HSL sliders + numbers
+    els.sh.addEventListener('input', e => {
+        const h = ((+e.target.value % 360)+360)%360;
+        const {r,g,b} = hslToRgb(h, +els.ss.value, +els.sl.value);
+        state.r=r; state.g=g; state.b=b; refreshUI('sh');
+    });
+    els.nh.addEventListener('input', e => els.sh.dispatchEvent(new Event('input')));
+
+    ['ss','sl'].forEach(id=>{
+        els[id].addEventListener('input', ()=>{
+            const {r,g,b} = hslToRgb(+els.sh.value, +els.ss.value, +els.sl.value);
+            state.r=r; state.g=g; state.b=b; refreshUI(id);
+        });
+    });
+    ['ns','nl'].forEach(id=>{
+        els[id].addEventListener('input', ()=> {
+            const pair = id==='ns' ? 'ss' : 'sl';
+            els[pair].value = clamp(+els[id].value, 0, 100);
+            els[pair].dispatchEvent(new Event('input'));
+        });
+    });
+
+    // Alpha
+    const alphaHandler = e => { state.a = clamp(+e.target.value, 0, 1); refreshUI('alpha'); };
+    els.sa.addEventListener('input', alphaHandler);
+    els.na.addEventListener('input', alphaHandler);
+
+    // Copy single field
+    els.copyButtons.forEach(btn=>{
+        btn.addEventListener('click', async ()=>{
+            const sel = btn.getAttribute('data-copy');
+            const input = document.querySelector(sel);
+            const text = input.value.trim();
+            try{
+                await navigator.clipboard.writeText(text);
+                pulse(btn, 'Copied!');
+            }catch{
+                fallbackCopy(text);
+                pulse(btn, 'Copied');
+            }
+        });
+    });
+
+    // Copy all formats
+    els.copyAll.addEventListener('click', async ()=>{
+        const {h,s,l} = rgbToHsl(state.r,state.g,state.b);
+        const lines = [
+            `HEX: ${state.hex.toUpperCase()}`,
+            `RGB: rgb(${state.r}, ${state.g}, ${state.b})`,
+            `HSL: hsl(${h}, ${s}%, ${l}%)`,
+            `RGBA: rgba(${state.r}, ${state.g}, ${state.b}, ${toFixedSmart(state.a)})`,
+        ];
+        const blob = lines.join('\n');
+        try{ await navigator.clipboard.writeText(blob); pulse(els.copyAll, 'Copied!'); }
+        catch{ fallbackCopy(blob); pulse(els.copyAll, 'Copied'); }
+    });
+
+    // Random
+    function randomize(){
+        state.r = Math.floor(Math.random()*256);
+        state.g = Math.floor(Math.random()*256);
+        state.b = Math.floor(Math.random()*256);
+        refreshUI('random');
+    }
+    els.random.addEventListener('click', randomize);
+
+    // Save to history
+    els.save.addEventListener('click', ()=>{
+        addToHistory(state.hex, state.a);
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', e=>{
+        if (e.key.toLowerCase()==='r') { e.preventDefault(); randomize(); }
+        if (e.key.toLowerCase()==='s') { e.preventDefault(); addToHistory(state.hex, state.a); }
+    });
+
+    // History (localStorage)
+    const STORE_KEY = 'color_picker_history_v1';
+    function readHistory(){
+        try{
+            const raw = localStorage.getItem(STORE_KEY);
+            return raw ? JSON.parse(raw) : [];
+        }catch{ return []; }
+    }
+    function writeHistory(arr){
+        try{ localStorage.setItem(STORE_KEY, JSON.stringify(arr)); }catch{}
+    }
+    function addToHistory(hex, a=1){
+        const arr = readHistory();
+        const item = {hex: hex.toUpperCase(), a: +toFixedSmart(a,2)};
+        // De-dup, move to front
+        const filtered = arr.filter(x=> !(x.hex===item.hex && x.a===item.a));
+        filtered.unshift(item);
+        writeHistory(filtered.slice(0, 48));
+        renderHistory();
+        pulse(els.save, 'Saved!');
+    }
+    function clearHistory(){
+        writeHistory([]);
+        renderHistory();
+    }
+    els.clearHistory.addEventListener('click', clearHistory);
+
+    function renderHistory(){
+        const arr = readHistory();
+        els.history.innerHTML = '';
+        if (!arr.length){
+            const empty = document.createElement('div');
+            empty.className = 'sub';
+            empty.textContent = 'No saved colors yet. Click “Save” to add the current color.';
+            els.history.appendChild(empty);
+            return;
+        }
+        arr.forEach((item, i)=>{
+            const div = document.createElement('button');
+            div.className = 'chip';
+            div.setAttribute('role','listitem');
+            div.setAttribute('title', `${item.hex}${item.a<1?` @${item.a}`:''} — Click to select`);
+            div.setAttribute('data-hex', item.hex);
+            div.style.background = item.a<1 ? `linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.15)), ${hexAlpha(item.hex,item.a)}` : item.hex;
+            div.addEventListener('click', ()=>{
+                state.hex = item.hex;
+                state.a = item.a;
+                refreshUI('history');
+            });
+            div.addEventListener('keydown', (e)=>{
+                if (e.key==='Enter' || e.key===' '){
+                    e.preventDefault(); div.click();
+                }
+            });
+            els.history.appendChild(div);
+        });
+    }
+
+    function hexAlpha(hex, a=1){
+        const rgb = hexToRgb(hex);
+        return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${a})`;
+    }
+
+    // UI niceties
+    function pulse(el, text){
+        const original = el.textContent;
+        el.textContent = text;
+        el.disabled = true;
+        setTimeout(()=>{ el.textContent = original; el.disabled = false; }, 900);
+    }
+    function fallbackCopy(text){
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta);
+        ta.select(); try{ document.execCommand('copy'); }catch{}
+        document.body.removeChild(ta);
+    }
+
+    // Init
+    function init(){
+        const urlColor = new URLSearchParams(location.search).get('c');
+        if (urlColor){
+            const rgb = hexToRgb(urlColor.startsWith('#')? urlColor : '#'+urlColor);
+            if (rgb){ state.r=rgb.r; state.g=rgb.g; state.b=rgb.b; }
+        }
+        refreshUI('init');
+        renderHistory();
+    }
+    init();
+</script>
+</body>
+</html>
